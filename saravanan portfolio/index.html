@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saravanan C | Cloud & Full-Stack Developer Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --secondary: #0d47a1;
+            --accent: #00bcd4;
+            --dark: #121212;
+            --light: #f5f7fa;
+            --gray: #2d2d2d;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 3D Scene */
+        #scene-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Header */
+        header {
+            padding: 30px 0;
+            position: relative;
+            z-index: 10;
+            background: rgba(18, 18, 18, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        nav {
+            float: right;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 30px;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            bottom: -5px;
+            left: 0;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 80px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .hero-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .hero-text {
+            flex: 1;
+            min-width: 300px;
+            padding-right: 40px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .hero h2 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            color: #aaa;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(45deg, var(--accent), #0097a7);
+            margin-left: 15px;
+        }
+
+        .hero-visual {
+            flex: 1;
+            min-width: 300px;
+            height: 400px;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .floating-card {
+            position: absolute;
+            width: 300px;
+            height: 200px;
+            background: rgba(26, 115, 232, 0.1);
+            border: 1px solid rgba(0, 188, 212, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.5s;
+        }
+
+        .card-1 {
+            top: 0;
+            right: 0;
+            transform: rotate(5deg);
+            animation: float-1 6s ease-in-out infinite;
+        }
+
+        .card-2 {
+            bottom: 0;
+            left: 0;
+            transform: rotate(-5deg);
+            animation: float-2 7s ease-in-out infinite;
+        }
+
+        .card-3 {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(2deg);
+            animation: float-3 8s ease-in-out infinite;
+        }
+
+        @keyframes float-1 {
+            0%, 100% { transform: translateY(0) rotate(5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        @keyframes float-2 {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(15px) rotate(-5deg); }
+        }
+
+        @keyframes float-3 {
+            0%, 100% { transform: translate(-50%, -50%) rotate(2deg) scale(1); }
+            50% { transform: translate(-50%, -50%) rotate(2deg) scale(1.05); }
+        }
+
+        .floating-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .floating-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        /* Sections */
+        section {
+            padding: 80px 0;
+            position: relative;
+            z-index: 5;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* About Section */
+        .about-content {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 50px;
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .about-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        .about-visual {
+            flex: 1;
+            min-width: 300px;
+            height: 500px;
+            position: relative;
+        }
+
+        /* Rotating Cube Container */
+        .cube-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            perspective: 1500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rotating-cube {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(15deg);
+            animation: rotate-cube 20s infinite linear;
+        }
+
+        @keyframes rotate-cube {
+            0% { transform: rotateX(-15deg) rotateY(0deg); }
+            25% { transform: rotateX(15deg) rotateY(90deg); }
+            50% { transform: rotateX(45deg) rotateY(180deg); }
+            75% { transform: rotateX(-15deg) rotateY(270deg); }
+            100% { transform: rotateX(-15deg) rotateY(360deg); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+            backface-visibility: visible;
+            overflow: hidden;
+        }
+
+        .cube-face:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 188, 212, 0.3);
+        }
+
+        .cube-face i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .cube-face h3 {
+            font-size: 1.4rem;
+            text-align: center;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .cube-face p {
+            font-size: 0.9rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Different colors for each face */
+        .front {
+            background: linear-gradient(135deg, rgba(26, 115, 232, 0.9), rgba(0, 188, 212, 0.9));
+            transform: translateZ(110px);
+        }
+
+        .back {
+            background: linear-gradient(135deg, rgba(0, 188, 212, 0.9), rgba(76, 175, 80, 0.9));
+            transform: rotateY(180deg) translateZ(110px);
+        }
+
+        .right {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(255, 152, 0, 0.9));
+            transform: rotateY(90deg) translateZ(110px);
+        }
+
+        .left {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.9), rgba(156, 39, 176, 0.9));
+            transform: rotateY(-90deg) translateZ(110px);
+        }
+
+        .top {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.9), rgba(244, 67, 54, 0.9));
+            transform: rotateX(90deg) translateZ(110px);
+        }
+
+        .bottom {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.9), rgba(26, 115, 232, 0.9));
+            transform: rotateX(-90deg) translateZ(110px);
+        }
+
+        /* Cube connector lines */
+        .cube-lines {
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(15deg);
+            pointer-events: none;
+        }
+
+        .line {
+            position: absolute;
+            background: rgba(0, 188, 212, 0.3);
+        }
+
+        .vertical-line {
+            width: 2px;
+            height: 100%;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .horizontal-line {
+            width: 100%;
+            height: 2px;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+        }
+
+        /* Skills Section */
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .skill-category {
+            background: rgba(45, 45, 45, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            transition: transform 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .skill-category:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+
+        .skill-category h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+        }
+
+        .skill-category h3 i {
+            margin-right: 10px;
+        }
+
+        .skill-list {
+            list-style: none;
+        }
+
+        .skill-list li {
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .skill-list li:last-child {
+            border-bottom: none;
+        }
+
+        .skill-level {
+            height: 8px;
+            width: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-left: 15px;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+        }
+
+        /* Projects Section */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card {
+            background: rgba(45, 45, 45, 0.7);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.5s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .project-card:hover {
+            transform: translateY(-15px) rotateX(5deg);
+            border-color: var(--accent);
+        }
+
+        .project-header {
+            padding: 25px;
+            background: rgba(26, 115, 232, 0.1);
+            border-bottom: 1px solid rgba(0, 188, 212, 0.3);
+        }
+
+        .project-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .project-body {
+            padding: 25px;
+        }
+
+        .project-body p {
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tech-tag {
+            background: rgba(26, 115, 232, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(0, 188, 212, 0.3);
+        }
+
+        /* Contact Section */
+        .contact-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .contact-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--accent);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .contact-item i {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-right: 15px;
+            width: 40px;
+        }
+
+        .contact-form {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px 0;
+            text-align: center;
+            margin-top: 80px;
+            border-top: 1px solid rgba(0, 188, 212, 0.3);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin: 0 10px;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .rotating-cube {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .cube-face {
+                transform-origin: center;
+            }
+            
+            .front { transform: translateZ(90px); }
+            .back { transform: rotateY(180deg) translateZ(90px); }
+            .right { transform: rotateY(90deg) translateZ(90px); }
+            .left { transform: rotateY(-90deg) translateZ(90px); }
+            .top { transform: rotateX(90deg) translateZ(90px); }
+            .bottom { transform: rotateX(-90deg) translateZ(90px); }
+            
+            .cube-face i {
+                font-size: 2.5rem;
+            }
+            
+            .cube-face h3 {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero h2 {
+                font-size: 1.4rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .hero-visual {
+                height: 300px;
+                margin-top: 40px;
+            }
+
+            .floating-card {
+                width: 250px;
+                height: 170px;
+            }
+
+            .card-1, .card-2, .card-3 {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                bottom: auto;
+                margin: 10px auto;
+            }
+            
+            .about-visual {
+                height: 400px;
+                margin-top: 40px;
+            }
+            
+            .rotating-cube {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .front { transform: translateZ(75px); }
+            .back { transform: rotateY(180deg) translateZ(75px); }
+            .right { transform: rotateY(90deg) translateZ(75px); }
+            .left { transform: rotateY(-90deg) translateZ(75px); }
+            .top { transform: rotateX(90deg) translateZ(75px); }
+            .bottom { transform: rotateX(-90deg) translateZ(75px); }
+            
+            .cube-face {
+                padding: 20px;
+            }
+            
+            .cube-face i {
+                font-size: 2rem;
+                margin-bottom: 10px;
+            }
+            
+            .cube-face h3 {
+                font-size: 0.9rem;
+            }
+            
+            .cube-face p {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .rotating-cube {
+                transform: rotateX(-10deg) rotateY(15deg) scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Scene -->
+    <div id="scene-container"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">Saravanan<span>C</span></div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Saravanan C</h1>
+                    <h2>AWS Cloud Engineer | Full-Stack Developer</h2>
+                    <p>BCA graduate with expertise in AWS, Linux, Python, and full-stack development. Skilled in problem-solving, programming, and cloud computing. Quick learner, adaptable, and an effective team player.</p>
+                    <div class="hero-buttons">
+                        <a href="#contact" class="btn">Get In Touch</a>
+                        <a href="#projects" class="btn btn-accent">View Projects</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="floating-card card-1">
+                        <i class="fas fa-cloud"></i>
+                        <h3>AWS Cloud</h3>
+                        <p>Certified Cloud Practitioner</p>
+                    </div>
+                    <div class="floating-card card-2">
+                        <i class="fas fa-code"></i>
+                        <h3>Full-Stack</h3>
+                        <p>Python, Django, JavaScript</p>
+                    </div>
+                    <div class="floating-card card-3">
+                        <i class="fas fa-server"></i>
+                        <h3>Infrastructure</h3>
+                        <p>EC2, S3, IAM, VPC</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">About Me</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Aspiring AWS Cloud and Full-Stack Developer</h3>
+                    <p>Motivated and detail-oriented BCA graduate with hands-on experience in cloud infrastructure and application development. Proficient in Python for backend coding and SQL for database management.</p>
+                    <p>Specialized knowledge in implementing cloud deployment strategies utilizing AWS services (EC2, S3, IAM) to host robust, responsive web applications.</p>
+                    <p>Ready to contribute technical expertise and drive solutions in a professional team environment. Quick learner, adaptable, and an effective team player with strong time management skills.</p>
+                    <a href="#contact" class="btn" style="margin-top: 20px;">Contact Me</a>
+                </div>
+                <div class="about-visual">
+                    <div class="cube-container">
+                        <div class="cube-lines">
+                            <div class="line vertical-line"></div>
+                            <div class="line horizontal-line"></div>
+                        </div>
+                        
+                        <div class="rotating-cube">
+                            <!-- Front Face -->
+                            <div class="cube-face front">
+                                <i class="fab fa-aws"></i>
+                                <h3>AWS Cloud</h3>
+                                <p>EC2, S3, IAM, VPC</p>
+                            </div>
+                            
+                            <!-- Back Face -->
+                            <div class="cube-face back">
+                                <i class="fab fa-python"></i>
+                                <h3>Python</h3>
+                                <p>Backend Development</p>
+                            </div>
+                            
+                            <!-- Right Face -->
+                            <div class="cube-face right">
+                                <i class="fas fa-database"></i>
+                                <h3>Database</h3>
+                                <p>MySQL, SQL</p>
+                            </div>
+                            
+                            <!-- Left Face -->
+                            <div class="cube-face left">
+                                <i class="fab fa-js"></i>
+                                <h3>JavaScript</h3>
+                                <p>Frontend Development</p>
+                            </div>
+                            
+                            <!-- Top Face -->
+                            <div class="cube-face top">
+                                <i class="fas fa-code"></i>
+                                <h3>Full-Stack</h3>
+                                <p>HTML, CSS, Django</p>
+                            </div>
+                            
+                            <!-- Bottom Face -->
+                            <div class="cube-face bottom">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <h3>Deployment</h3>
+                                <p>Linux, Cloud Services</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="skills">
+        <div class="container">
+            <h2 class="section-title">Technical Skills</h2>
+            <div class="skills-container">
+                <div class="skill-category">
+                    <h3><i class="fas fa-cloud"></i> AWS Services</h3>
+                    <ul class="skill-list">
+                        <li>EC2 <div class="skill-level"><div class="skill-fill" style="width: 90%;"></div></div></li>
+                        <li>S3 <div class="skill-level"><div class="skill-fill" style="width: 85%;"></div></div></li>
+                        <li>IAM <div class="skill-level"><div class="skill-fill" style="width: 80%;"></div></div></li>
+                        <li>VPC <div class="skill-level"><div class="skill-fill" style="width: 75%;"></div></div></li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-code"></i> Programming</h3>
+                    <ul class="skill-list">
+                        <li>Python <div class="skill-level"><div class="skill-fill" style="width: 90%;"></div></div></li>
+                        <li>Java <div class="skill-level"><div class="skill-fill" style="width: 75%;"></div></div></li>
+                        <li>C <div class="skill-level"><div class="skill-fill" style="width: 70%;"></div></div></li>
+                        <li>JavaScript <div class="skill-level"><div class="skill-fill" style="width: 80%;"></div></div></li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-laptop-code"></i> Web Development</h3>
+                    <ul class="skill-list">
+                        <li>HTML/CSS <div class="skill-level"><div class="skill-fill" style="width: 85%;"></div></div></li>
+                        <li>Django <div class="skill-level"><div class="skill-fill" style="width: 80%;"></div></div></li>
+                        <li>Bootstrap <div class="skill-level"><div class="skill-fill" style="width: 75%;"></div></div></li>
+                        <li>PHP <div class="skill-level"><div class="skill-fill" style="width: 70%;"></div></div></li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-database"></i> Databases & Tools</h3>
+                    <ul class="skill-list">
+                        <li>MySQL <div class="skill-level"><div class="skill-fill" style="width: 85%;"></div></div></li>
+                        <li>SQL <div class="skill-level"><div class="skill-fill" style="width: 80%;"></div></div></li>
+                        <li>MS Office <div class="skill-level"><div class="skill-fill" style="width: 90%;"></div></div></li>
+                        <li>Linux <div class="skill-level"><div class="skill-fill" style="width: 80%;"></div></div></li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-users"></i> Soft Skills</h3>
+                    <ul class="skill-list">
+                        <li>Communication</li>
+                        <li>Teamwork</li>
+                        <li>Quick Learning</li>
+                        <li>Critical Thinking</li>
+                        <li>Time Management</li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-certificate"></i> Certifications</h3>
+                    <ul class="skill-list">
+                        <li>AWS Certified Cloud Practitioner (2025)</li>
+                        <li>Python Full Stack Developer (2025)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="projects">
+        <div class="container">
+            <h2 class="section-title">Projects</h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3>QR Code Attendance System</h3>
+                        <p>AWS EC2 Hosted Solution</p>
+                    </div>
+                    <div class="project-body">
+                        <p>Developed a digital attendance tracking system using QR code scanning for students/employees to mark attendance efficiently.</p>
+                        <p><strong>Features:</strong> Real-time data tracking, reduced manual errors, efficient attendance management.</p>
+                        <div class="tech-stack">
+                            <span class="tech-tag">AWS EC2</span>
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">PHP</span>
+                            <span class="tech-tag">MySQL</span>
+                            <span class="tech-tag">HTML/CSS</span>
+                            <span class="tech-tag">JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3>Cloud Deployment Strategy</h3>
+                        <p>AWS Services Implementation</p>
+                    </div>
+                    <div class="project-body">
+                        <p>Implemented cloud deployment strategies utilizing AWS services (EC2, S3, IAM) to host robust, responsive web applications.</p>
+                        <p><strong>Technologies:</strong> AWS infrastructure, security best practices, scalable architecture.</p>
+                        <div class="tech-stack">
+                            <span class="tech-tag">AWS EC2</span>
+                            <span class="tech-tag">AWS S3</span>
+                            <span class="tech-tag">AWS IAM</span>
+                            <span class="tech-tag">AWS VPC</span>
+                            <span class="tech-tag">Linux</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3>Full-Stack Web Application</h3>
+                        <p>Python Django Development</p>
+                    </div>
+                    <div class="project-body">
+                        <p>Built responsive web applications using Django framework with MySQL database and Bootstrap for frontend design.</p>
+                        <p><strong>Skills Applied:</strong> Backend development, database management, responsive UI design.</p>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Django</span>
+                            <span class="tech-tag">MySQL</span>
+                            <span class="tech-tag">Bootstrap</span>
+                            <span class="tech-tag">JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education" class="education">
+        <div class="container">
+            <h2 class="section-title">Education</h2>
+            <div class="skills-container">
+                <div class="skill-category">
+                    <h3><i class="fas fa-graduation-cap"></i> Bachelor of Computer Applications</h3>
+                    <p><strong>Dhanraj Baid Jain College, Thuraipakkam</strong></p>
+                    <p>2022 – 2025 | CGPA: 7.3</p>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-school"></i> Higher Secondary (HSC)</h3>
+                    <p><strong>Aavin Govt Hr. Sec. School, Sholinganallur</strong></p>
+                    <p>2021 – 2022 | Percentage: 65%</p>
+                </div>
+                <div class="skill-category">
+                    <h3><i class="fas fa-school"></i> Secondary School (SSC)</h3>
+                    <p><strong>Rahamania Hr. Sec. School, Tirunelveli</strong></p>
+                    <p>2019 – 2020 | Percentage: 65%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Contact Me</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Get In Touch</h3>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4>Location</h4>
+                            <p>Chennai, Tamil Nadu, India</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4>Email</h4>
+                            <p>saisaravanan1606@gmail.com</p>
+                            <p>salsaravanancg@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4>Phone</h4>
+                            <p>+91-7397365561</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-linkedin"></i>
+                        <div>
+                            <h4>LinkedIn</h4>
+                            <p>linkedin.com/in/saravanan-c</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <input type="text" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" placeholder="Your Email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" placeholder="Subject" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea rows="5" placeholder="Your Message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fas fa-envelope"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced 3D background with Three.js - Bigger Globe
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up the 3D scene
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ 
+                alpha: true, 
+                antialias: true,
+                powerPreference: "high-performance"
+            });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x000000, 0);
+            document.getElementById('scene-container').appendChild(renderer.domElement);
+            
+            // Add ambient light
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            // Add directional light
+            const directionalLight = new THREE.DirectionalLight(0x00bcd4, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+            
+            // Create a bigger and better 3D globe
+            const globeGeometry = new THREE.SphereGeometry(5, 64, 64);
+            
+            // Create a custom shader material for the globe
+            const globeMaterial = new THREE.MeshPhongMaterial({
+                color: 0x1a73e8,
+                transparent: true,
+                opacity: 0.15,
+                wireframe: true,
+                shininess: 100,
+                specular: 0x00bcd4
+            });
+            
+            const globe = new THREE.Mesh(globeGeometry, globeMaterial);
+            scene.add(globe);
+            
+            // Add inner glowing sphere
+            const innerGlobeGeometry = new THREE.SphereGeometry(4.8, 32, 32);
+            const innerGlobeMaterial = new THREE.MeshBasicMaterial({
+                color: 0x00bcd4,
+                transparent: true,
+                opacity: 0.05
+            });
+            
+            const innerGlobe = new THREE.Mesh(innerGlobeGeometry, innerGlobeMaterial);
+            scene.add(innerGlobe);
+            
+            // Add orbit lines
+            const orbitGeometry = new THREE.RingGeometry(7, 7.2, 64);
+            const orbitMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00bcd4, 
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.1
+            });
+            
+            const orbit1 = new THREE.Mesh(orbitGeometry, orbitMaterial);
+            orbit1.rotation.x = Math.PI / 2;
+            scene.add(orbit1);
+            
+            const orbit2 = new THREE.Mesh(orbitGeometry, orbitMaterial);
+            orbit2.rotation.z = Math.PI / 2;
+            scene.add(orbit2);
+            
+            const orbit3 = new THREE.Mesh(orbitGeometry, orbitMaterial);
+            orbit3.rotation.x = Math.PI / 4;
+            orbit3.rotation.y = Math.PI / 4;
+            scene.add(orbit3);
+            
+            // Add floating tech icons around the globe
+            const icons = [];
+            const iconCount = 15;
+            
+            for (let i = 0; i < iconCount; i++) {
+                const radius = 8 + Math.random() * 4;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI;
+                
+                const x = radius * Math.sin(phi) * Math.cos(theta);
+                const y = radius * Math.sin(phi) * Math.sin(theta);
+                const z = radius * Math.cos(phi);
+                
+                // Create a small sphere as an icon
+                const iconGeometry = new THREE.SphereGeometry(0.1, 8, 8);
+                const iconMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x00bcd4,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const icon = new THREE.Mesh(iconGeometry, iconMaterial);
+                icon.position.set(x, y, z);
+                scene.add(icon);
+                icons.push({
+                    mesh: icon,
+                    radius: radius,
+                    theta: theta,
+                    phi: phi,
+                    speed: 0.002 + Math.random() * 0.003
+                });
+            }
+            
+            // Add stars/particles in the background
+            const starsGeometry = new THREE.BufferGeometry();
+            const starsCount = 3000;
+            const starsPositions = new Float32Array(starsCount * 3);
+            
+            for (let i = 0; i < starsCount * 3; i += 3) {
+                const radius = 15 + Math.random() * 20;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                
+                starsPositions[i] = radius * Math.sin(phi) * Math.cos(theta);
+                starsPositions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                starsPositions[i + 2] = radius * Math.cos(phi);
+            }
+            
+            starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
+            
+            const starsMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.7
+            });
+            
+            const stars = new THREE.Points(starsGeometry, starsMaterial);
+            scene.add(stars);
+            
+            camera.position.z = 20;
+            camera.position.y = 5;
+            
+            // Mouse move interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+            
+            // Animation
+            const clock = new THREE.Clock();
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+                
+                // Rotate globe
+                globe.rotation.y = elapsedTime * 0.1;
+                globe.rotation.x = elapsedTime * 0.05;
+                
+                innerGlobe.rotation.y = elapsedTime * 0.15;
+                innerGlobe.rotation.x = elapsedTime * 0.08;
+                
+                // Rotate orbits
+                orbit1.rotation.z = elapsedTime * 0.05;
+                orbit2.rotation.x = elapsedTime * 0.03;
+                orbit3.rotation.y = elapsedTime * 0.04;
+                
+                // Animate icons
+                icons.forEach(icon => {
+                    icon.theta += icon.speed;
+                    icon.mesh.position.x = icon.radius * Math.sin(icon.phi) * Math.cos(icon.theta);
+                    icon.mesh.position.y = icon.radius * Math.sin(icon.phi) * Math.sin(icon.theta);
+                    icon.mesh.position.z = icon.radius * Math.cos(icon.phi);
+                });
+                
+                // Rotate stars slowly
+                stars.rotation.y = elapsedTime * 0.01;
+                
+                // Camera movement based on mouse
+                camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+                camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Form submission
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Thank you for your message! I will get back to you soon.');
+                this.reset();
+            });
+            
+            // Interactive cube faces
+            const cubeFaces = document.querySelectorAll('.cube-face');
+            cubeFaces.forEach(face => {
+                face.addEventListener('mouseenter', function() {
+                    // Add a pulsing animation to the hovered face
+                    this.style.animation = 'none';
+                    this.offsetHeight; // Trigger reflow
+                    this.style.animation = null;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
